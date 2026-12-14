@@ -32,7 +32,12 @@ input,textarea{width:100%;padding:13px;margin:8px 0;background:#09090f;color:whi
 </style>
 </head>
 <body>
-<header><div class="logo">ZUNO</div><span>♡　✉</span></header>
+
+<header>
+<div class="logo">ZUNO</div>
+<span>♡　✉</span>
+</header>
+
 <main>
 <section id="auth" class="panel">
 <h2 id="heading">Create Account</h2>
@@ -52,6 +57,7 @@ input,textarea{width:100%;padding:13px;margin:8px 0;background:#09090f;color:whi
 <div class="story"><div class="circle">🔥</div>Mike</div>
 <div class="story"><div class="circle">🎧</div>John</div>
 </div>
+
 <div id="feed">
 <div class="post">
 <div class="user">✨ zuno_official</div>
@@ -72,12 +78,14 @@ input,textarea{width:100%;padding:13px;margin:8px 0;background:#09090f;color:whi
 <h2>Create a Post</h2>
 <textarea id="caption" placeholder="Write something..."></textarea>
 <button class="primary" onclick="createPost()">Share Post</button>
+<div id="postMessage"></div>
 </section>
 
 <section id="profile" class="panel hidden">
 <h2>My Profile</h2>
 <div class="circle">👤</div>
 <h3 id="profileName"></h3>
+<p id="profileUsername"></p>
 <p id="profileEmail"></p>
 <button class="primary" onclick="logout()">Logout</button>
 </section>
@@ -93,103 +101,177 @@ input,textarea{width:100%;padding:13px;margin:8px 0;background:#09090f;color:whi
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+
 import {
- getAuth,createUserWithEmailAndPassword,
- signInWithEmailAndPassword,updateProfile,
- onAuthStateChanged,signOut
+getAuth,
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+updateProfile,
+onAuthStateChanged,
+signOut
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
 import {
- getFirestore,doc,setDoc,serverTimestamp
+getFirestore,
+doc,
+setDoc,
+serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 const firebaseConfig={
- apiKey:"AIzaSyC04mfWIlkAHyeQrA2ZRWFmDXLq_dye-vQ",
- authDomain:"zuno-4f44d.firebaseapp.com",
- projectId:"zuno-4f44d",
- storageBucket:"zuno-4f44d.firebasestorage.app",
- messagingSenderId:"999473422883",
- appId:"1:999473422883:web:7e50f44bc14360eb75c796",
- measurementId:"G-FLNGY1JWZM"
+apiKey:"AIzaSyC04mfWIlkAHyeQrA2ZRWFmDXLq_dye-vQ",
+authDomain:"zuno-4f44d.firebaseapp.com",
+projectId:"zuno-4f44d",
+storageBucket:"zuno-4f44d.firebasestorage.app",
+messagingSenderId:"999473422883",
+appId:"1:999473422883:web:7e50f44bc14360eb75c796",
+measurementId:"G-FLNGY1JWZM"
 };
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
+
 let loginMode=false;
 let currentUser=null;
 
 const $=id=>document.getElementById(id);
 
 function showAuth(){
- $("auth").classList.remove("hidden");
- $("home").classList.add("hidden");
- $("create").classList.add("hidden");
- $("profile").classList.add("hidden");
- $("navigation").classList.add("hidden");
+$("auth").classList.remove("hidden");
+$("home").classList.add("hidden");
+$("create").classList.add("hidden");
+$("profile").classList.add("hidden");
+$("navigation").classList.add("hidden");
 }
 
 $("switch").onclick=()=>{
- loginMode=!loginMode;
- $("heading").innerText=loginMode?"Welcome Back":"Create Account";
- $("authBtn").innerText=loginMode?"Login":"Sign Up";
- $("name").classList.toggle("hidden",loginMode);
- $("switch").innerText=loginMode?"New here? Create account":"Already have an account? Login";
- $("message").innerText="";
+loginMode=!loginMode;
+$("heading").innerText=loginMode?"Welcome Back":"Create Account";
+$("authBtn").innerText=loginMode?"Login":"Sign Up";
+$("name").classList.toggle("hidden",loginMode);
+$("switch").innerText=loginMode?
+"New here? Create account":
+"Already have an account? Login";
+$("message").innerText="";
 };
 
 $("authBtn").onclick=async()=>{
- const name=$("name").value.trim();
- const email=$("email").value.trim();
- const password=$("password").value;
- $("message").innerText="Please wait...";
- try{
-  if(loginMode){
-   await signInWithEmailAndPassword(auth,email,password);
-  }else{
-   if(!name)throw new Error("Please enter your name.");
-   const result=await createUserWithEmailAndPassword(auth,email,password);
-   await updateProfile(result.user,{displayName:name});
-   await setDoc(doc(db,"users",result.user.uid),{
-    name:name,email:email,username:"user_"+result.user.uid.slice(0,8),
-    createdAt:serverTimestamp()
-   });
-  }
- }catch(e){
-  $("message").innerText=e.message;
- }
+const name=$("name").value.trim();
+const email=$("email").value.trim();
+const password=$("password").value;
+
+$("message").innerText="Please wait...";
+
+try{
+if(loginMode){
+await signInWithEmailAndPassword(auth,email,password);
+}else{
+if(!name)throw new Error("Please enter your name.");
+
+const result=await createUserWithEmailAndPassword(auth,email,password);
+
+await updateProfile(result.user,{displayName:name});
+
+await setDoc(doc(db,"users",result.user.uid),{
+name:name,
+email:email,
+username:"user_"+result.user.uid.slice(0,8),
+createdAt:serverTimestamp()
+});
+}
+}catch(e){
+$("message").innerText=e.message;
+}
 };
 
-onAuthStateChanged(auth, async user=>{
- currentUser=user;
+onAuthStateChanged(auth,async user=>{
+currentUser=user;
 
- if(user){
-  $("auth").classList.add("hidden");
-  $("home").classList.remove("hidden");
-  $("navigation").classList.remove("hidden");
+if(user){
+$("auth").classList.add("hidden");
+$("home").classList.remove("hidden");
+$("navigation").classList.remove("hidden");
 
-  const name=user.displayName||"ZUNO User";
-  const username="user_"+user.uid.slice(0,8);
+const name=user.displayName||"ZUNO User";
+const username="user_"+user.uid.slice(0,8);
 
-  $("profileName").innerText=name;
-  $("profileEmail").innerText=user.email;
+$("profileName").innerText=name;
+$("profileUsername").innerText="@"+username;
+$("profileEmail").innerText=user.email||"";
 
-  try{
-   await setDoc(doc(db,"users",user.uid),{
-    name:name,
-    email:user.email,
-    username:username,
-    updatedAt:serverTimestamp()
-   },{merge:true});
-  }catch(error){
-   console.error("Profile save error:",error);
-  }
-
- }else{
-  showAuth();
- }
+try{
+await setDoc(doc(db,"users",user.uid),{
+name:name,
+email:user.email,
+username:username,
+updatedAt:serverTimestamp()
+},{merge:true});
+}catch(error){
+console.error("Profile save error:",error);
+}
+}else{
+showAuth();
+}
 });
 
-window.logout=()=>signOut(auth);
+window.showPage=page=>{
+["home","create","profile"].forEach(id=>{
+$(id).classList.add("hidden");
+});
+$(page).classList.remove("hidden");
+};
+
+window.like=button=>{
+button.innerText=button.innerText==="♡"?"❤️":"♡";
+};
+
+window.createPost=()=>{
+const caption=$("caption").value.trim();
+
+if(!caption){
+$("postMessage").innerText="Please write something first.";
+return;
+}
+
+const post=document.createElement("div");
+post.className="post";
+
+const user=document.createElement("div");
+user.className="user";
+user.innerText="👤 "+(currentUser?.displayName||"ZUNO User");
+
+const photo=document.createElement("div");
+photo.className="photo";
+photo.innerText="ZUNO";
+
+const actions=document.createElement("div");
+actions.className="actions";
+
+const likeButton=document.createElement("button");
+likeButton.innerText="♡";
+likeButton.onclick=()=>window.like(likeButton);
+actions.appendChild(likeButton);
+
+const text=document.createElement("div");
+text.className="caption";
+text.innerText=caption;
+
+post.append(user,photo,actions,text);
+$("feed").prepend(post);
+
+$("caption").value="";
+$("postMessage").innerText="Post added to feed!";
+};
+
+window.logout=async()=>{
+try{
+await signOut(auth);
+showAuth();
+}catch(error){
+$("message").innerText=error.message;
+}
+};
 </script>
 </body>
 </html>
