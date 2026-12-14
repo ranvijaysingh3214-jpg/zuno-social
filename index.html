@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZUNO - Connect Create Share</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09090f;color:white;font-family:Arial,sans-serif}
+header{padding:20px;text-align:center;border-bottom:1px solid #29203c}
+.logo{font-size:34px;font-weight:900;color:#a855f7}
+.tag{font-size:11px;color:#aaa;letter-spacing:3px}
+.stories{display:flex;gap:16px;padding:18px;overflow:auto}
+.story{text-align:center;font-size:12px;min-width:60px}
+.circle{width:58px;height:58px;border-radius:50%;border:3px solid #a855f7;background:#25143e;display:grid;place-items:center;font-size:23px}
+.post{background:#15131d;margin:12px;border-radius:14px;overflow:hidden}
+.user{padding:14px;font-weight:bold}
+.photo{height:270px;background:linear-gradient(135deg,#251044,#7928ca,#111);display:grid;place-items:center;font-size:65px}
+.actions{padding:14px;font-size:23px}
+.caption{padding:0 14px 18px;color:#ddd}
+nav{position:fixed;bottom:0;background:#111;width:100%;display:flex;justify-content:space-around;padding:17px;border-top:1px solid #30243e}
+nav a{color:white;text-decoration:none;font-size:21px}
+</style>
+</head>
+<body>
+<header><div class="logo">ZUNO</div><div class="tag">CONNECT. CREATE. SHARE.</div></header>
+<div class="stories">
+<div class="story"><div class="circle">＋</div>Your story</div>
+<div class="story"><div class="circle">😎</div>Alex</div>
+<div class="story"><div class="circle">🌸</div>Sara</div>
+<div class="story"><div class="circle">🔥</div>Mike</div>
+<div class="story"><div class="circle">🎧</div>John</div>
+</div>
+<div class="post">
+<div class="user">✨ zuno_official</div>
+<div class="photo">ZUNO</div>
+<div class="actions"><button onclick="like(this)">♡</button>　💬　➤</div>
+<div class="caption"><b>zuno_official</b> Welcome to the ZUNO world! 🚀</div>
+</div>
+<div class="post">
+<div class="user">😎 alex_01</div>
+<div class="photo">🌌</div>
+<div class="actions"><button onclick="like(this)">♡</button>　💬　➤</div>
+<div class="caption"><b>alex_01</b> New beginnings, new connections.</div>
+</div>
+<nav><a href="#">⌂</a><a href="#">⌕</a><a href="#">＋</a><a href="#">♡</a><a href="#">♙</a></nav>
+<script>
+function like(btn){
+btn.innerHTML=btn.innerHTML==="♡"?"❤️":"♡";
+}
+</script>
+</body>
+</html>
