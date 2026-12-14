@@ -159,48 +159,35 @@ $("authBtn").onclick=async()=>{
  }
 };
 
-onAuthStateChanged(auth,user=>{
+onAuthStateChanged(auth, async user=>{
  currentUser=user;
+
  if(user){
   $("auth").classList.add("hidden");
   $("home").classList.remove("hidden");
   $("navigation").classList.remove("hidden");
-  $("profileName").innerText=user.displayName||"ZUNO User";
+
+  const name=user.displayName||"ZUNO User";
+  const username="user_"+user.uid.slice(0,8);
+
+  $("profileName").innerText=name;
   $("profileEmail").innerText=user.email;
- }else showAuth();
+
+  try{
+   await setDoc(doc(db,"users",user.uid),{
+    name:name,
+    email:user.email,
+    username:username,
+    updatedAt:serverTimestamp()
+   },{merge:true});
+  }catch(error){
+   console.error("Profile save error:",error);
+  }
+
+ }else{
+  showAuth();
+ }
 });
-
-window.showPage=(page)=>{
- ["home","create","profile"].forEach(id=>$(id).classList.add("hidden"));
- $(page).classList.remove("hidden");
-};
-
-window.like=button=>{
- button.innerText=button.innerText==="♡"?"❤️":"♡";
-};
-
-window.createPost=()=>{
- const caption=$("caption").value.trim();
- if(!caption)return alert("Write something first!");
- const post=document.createElement("div");
- post.className="post";
- const user=document.createElement("div");
- user.className="user";
- user.textContent="👤 "+(currentUser.displayName||"ZUNO User");
- const text=document.createElement("div");
- text.className="caption";
- text.textContent=caption;
- const actions=document.createElement("div");
- actions.className="actions";
- const btn=document.createElement("button");
- btn.textContent="♡";
- btn.onclick=()=>window.like(btn);
- actions.append(btn);
- post.append(user,actions,text);
- $("feed").prepend(post);
- $("caption").value="";
- showPage("home");
-};
 
 window.logout=()=>signOut(auth);
 </script>
