@@ -3,162 +3,206 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZUNO - Connect Create Share</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZUNO Social</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#09090f;color:white;
- font-family:Arial,sans-serif;min-height:100vh;
- display:flex;align-items:center;justify-content:center;
- padding:20px
-}
-.card{
- width:100%;max-width:390px;background:#15131d;
- padding:28px;border-radius:20px;
- border:1px solid #49305f
-}
-.logo{text-align:center;font-size:44px;font-weight:900;color:#a855f7}
-.tag{text-align:center;color:#aaa;letter-spacing:3px;font-size:11px;margin-bottom:30px}
-h2{text-align:center}
-input{
- width:100%;padding:14px;margin:9px 0;
- background:#09090f;color:white;
- border:1px solid #49345c;border-radius:9px
-}
-button{
- width:100%;padding:14px;margin-top:12px;
- background:#9333ea;color:white;border:0;
- border-radius:9px;font-weight:bold;font-size:16px
-}
-.switch{text-align:center;color:#c084fc;margin-top:20px;cursor:pointer}
-#message{text-align:center;color:#f0abfc;margin-top:15px;overflow-wrap:anywhere}
+body{margin:0;background:#09090f;color:white;font-family:Arial,sans-serif;padding-bottom:75px}
+header{padding:17px 20px;display:flex;justify-content:space-between;align-items:center;background:#11101a;border-bottom:1px solid #30213f;position:sticky;top:0;z-index:5}
+.logo{font-size:29px;font-weight:900;color:#b66aff;letter-spacing:2px}
+header span{color:#c084fc;font-size:22px}
+main{max-width:520px;margin:auto}
+.stories{display:flex;gap:16px;overflow-x:auto;padding:18px}
+.story{text-align:center;min-width:65px;font-size:12px;color:#ddd}
+.circle{height:58px;width:58px;border-radius:50%;border:3px solid #a855f7;background:#25143e;display:grid;place-items:center;font-size:23px;margin:auto auto 7px}
+.post{margin:12px;background:#171520;border-radius:14px;overflow:hidden}
+.user{padding:14px;font-weight:bold}
+.photo{height:260px;background:linear-gradient(135deg,#261044,#7928ca,#111);display:grid;place-items:center;font-size:48px;font-weight:bold;color:#eee}
+.actions{padding:12px;font-size:23px}
+.actions button{background:none;border:0;color:white;font-size:24px;padding:0 8px;cursor:pointer}
+.caption{padding:0 15px 18px;color:#ddd;line-height:1.5}
+nav{position:fixed;bottom:0;left:0;right:0;background:#15121f;border-top:1px solid #39244c;display:flex;justify-content:space-around;padding:15px;z-index:10}
+nav button{background:none;border:0;color:white;font-size:23px}
+.panel{padding:20px}
+input,textarea{width:100%;padding:13px;margin:8px 0;background:#09090f;color:white;border:1px solid #49345c;border-radius:9px}
+.primary{width:100%;padding:14px;margin-top:10px;background:#9333ea;color:white;border:0;border-radius:9px;font-weight:bold}
+.small{color:#c084fc;text-align:center;cursor:pointer;margin:18px}
+#message{text-align:center;color:#e9b5ff;padding:10px}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
+<header><div class="logo">ZUNO</div><span>♡　✉</span></header>
+<main>
+<section id="auth" class="panel">
+<h2 id="heading">Create Account</h2>
+<input id="name" placeholder="Your name">
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password (minimum 6 characters)">
+<button class="primary" id="authBtn">Sign Up</button>
+<div class="small" id="switch">Already have an account? Login</div>
+<div id="message"></div>
+</section>
 
-<div class="card" id="app">
- <div class="logo">ZUNO</div>
- <div class="tag">CONNECT. CREATE. SHARE.</div>
- <h2 id="heading">Create Account</h2>
- <input id="name" placeholder="Your name">
- <input id="email" type="email" placeholder="Email address">
- <input id="password" type="password" placeholder="Password (minimum 6 characters)">
- <button id="mainBtn">Sign Up</button>
- <div class="switch" id="switch">Already have an account? Login</div>
- <div id="message"></div>
+<section id="home" class="hidden">
+<div class="stories">
+<div class="story"><div class="circle">＋</div>Your story</div>
+<div class="story"><div class="circle">😎</div>Alex</div>
+<div class="story"><div class="circle">🌸</div>Sara</div>
+<div class="story"><div class="circle">🔥</div>Mike</div>
+<div class="story"><div class="circle">🎧</div>John</div>
 </div>
+<div id="feed">
+<div class="post">
+<div class="user">✨ zuno_official</div>
+<div class="photo">ZUNO</div>
+<div class="actions"><button onclick="like(this)">♡</button>　💬　➤</div>
+<div class="caption"><b>zuno_official</b> Welcome to the ZUNO world! 🚀</div>
+</div>
+<div class="post">
+<div class="user">😎 alex_01</div>
+<div class="photo">🌌</div>
+<div class="actions"><button onclick="like(this)">♡</button>　💬　➤</div>
+<div class="caption"><b>alex_01</b> New beginnings, new connections.</div>
+</div>
+</div>
+</section>
+
+<section id="create" class="panel hidden">
+<h2>Create a Post</h2>
+<textarea id="caption" placeholder="Write something..."></textarea>
+<button class="primary" onclick="createPost()">Share Post</button>
+</section>
+
+<section id="profile" class="panel hidden">
+<h2>My Profile</h2>
+<div class="circle">👤</div>
+<h3 id="profileName"></h3>
+<p id="profileEmail"></p>
+<button class="primary" onclick="logout()">Logout</button>
+</section>
+</main>
+
+<nav id="navigation" class="hidden">
+<button onclick="showPage('home')">⌂</button>
+<button onclick="showPage('home')">⌕</button>
+<button onclick="showPage('create')">＋</button>
+<button onclick="showPage('home')">♡</button>
+<button onclick="showPage('profile')">♙</button>
+</nav>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
- getAuth,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- updateProfile,
- onAuthStateChanged,
- signOut
+ getAuth,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,updateProfile,
+ onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {
+ getFirestore,doc,setDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-// ZUNO FIREBASE CONFIGURATION
-const firebaseConfig = {
- apiKey: "AIzaSyC04mfWIlkAHyeQrA2ZRWFmDXLq_dye-vQ",
- authDomain: "zuno-4f44d.firebaseapp.com",
- projectId: "zuno-4f44d",
- storageBucket: "zuno-4f44d.firebasestorage.app",
- messagingSenderId: "999473422883",
- appId: "1:999473422883:web:7e50f44bc14360eb75c796",
- measurementId: "G-FLNGY1JWZM"
+const firebaseConfig={
+ apiKey:"AIzaSyC04mfWIlkAHyeQrA2ZRWFmDXLq_dye-vQ",
+ authDomain:"zuno-4f44d.firebaseapp.com",
+ projectId:"zuno-4f44d",
+ storageBucket:"zuno-4f44d.firebasestorage.app",
+ messagingSenderId:"999473422883",
+ appId:"1:999473422883:web:7e50f44bc14360eb75c796",
+ measurementId:"G-FLNGY1JWZM"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+let loginMode=false;
+let currentUser=null;
 
-let isLogin = false;
-
-const appBox = document.getElementById("app");
+const $=id=>document.getElementById(id);
 
 function showAuth(){
- appBox.innerHTML = `
- <div class="logo">ZUNO</div>
- <div class="tag">CONNECT. CREATE. SHARE.</div>
- <h2 id="heading">${isLogin ? "Welcome Back" : "Create Account"}</h2>
- <input id="name" placeholder="Your name" ${isLogin ? 'style="display:none"' : ""}>
- <input id="email" type="email" placeholder="Email address">
- <input id="password" type="password" placeholder="Password (minimum 6 characters)">
- <button id="mainBtn">${isLogin ? "Login" : "Sign Up"}</button>
- <div class="switch" id="switch">
- ${isLogin ? "New here? Create account" : "Already have an account? Login"}
- </div>
- <div id="message"></div>
- `;
-
- document.getElementById("switch").onclick = () => {
-  isLogin = !isLogin;
-  showAuth();
- };
-
- document.getElementById("mainBtn").onclick = handleAuth;
+ $("auth").classList.remove("hidden");
+ $("home").classList.add("hidden");
+ $("create").classList.add("hidden");
+ $("profile").classList.add("hidden");
+ $("navigation").classList.add("hidden");
 }
 
-async function handleAuth(){
- const name = document.getElementById("name").value.trim();
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
- const message = document.getElementById("message");
- const button = document.getElementById("mainBtn");
+$("switch").onclick=()=>{
+ loginMode=!loginMode;
+ $("heading").innerText=loginMode?"Welcome Back":"Create Account";
+ $("authBtn").innerText=loginMode?"Login":"Sign Up";
+ $("name").classList.toggle("hidden",loginMode);
+ $("switch").innerText=loginMode?"New here? Create account":"Already have an account? Login";
+ $("message").innerText="";
+};
 
- if(!email || !password || (!isLogin && !name)){
-  message.innerText = "Please fill all required fields.";
-  return;
- }
-
- button.disabled = true;
- message.innerText = "Please wait...";
-
+$("authBtn").onclick=async()=>{
+ const name=$("name").value.trim();
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ $("message").innerText="Please wait...";
  try{
-  if(isLogin){
+  if(loginMode){
    await signInWithEmailAndPassword(auth,email,password);
   }else{
-   const result = await createUserWithEmailAndPassword(auth,email,password);
+   if(!name)throw new Error("Please enter your name.");
+   const result=await createUserWithEmailAndPassword(auth,email,password);
    await updateProfile(result.user,{displayName:name});
+   await setDoc(doc(db,"users",result.user.uid),{
+    name:name,email:email,username:"user_"+result.user.uid.slice(0,8),
+    createdAt:serverTimestamp()
+   });
   }
- }catch(error){
-  const errors = {
-   "auth/email-already-in-use":"This email is already registered.",
-   "auth/invalid-email":"Please enter a valid email.",
-   "auth/weak-password":"Password must be at least 6 characters.",
-   "auth/invalid-credential":"Incorrect email or password.",
-   "auth/network-request-failed":"Check your internet connection."
-  };
-  message.innerText = errors[error.code] || error.message;
-  button.disabled = false;
+ }catch(e){
+  $("message").innerText=e.message;
  }
-}
-
-function showHome(user){
- appBox.innerHTML = `
- <div class="logo">ZUNO</div>
- <div class="tag">CONNECT. CREATE. SHARE.</div>
- <h2>Welcome ${user.displayName || "to ZUNO"}!</h2>
- <p style="text-align:center">Your account is active.</p>
- <p style="text-align:center;color:#c084fc">${user.email}</p>
- <button id="logoutBtn">Logout</button>
- `;
-
- document.getElementById("logoutBtn").onclick = async () => {
-  await signOut(auth);
- };
-}
+};
 
 onAuthStateChanged(auth,user=>{
+ currentUser=user;
  if(user){
-  showHome(user);
- }else{
-  showAuth();
- }
+  $("auth").classList.add("hidden");
+  $("home").classList.remove("hidden");
+  $("navigation").classList.remove("hidden");
+  $("profileName").innerText=user.displayName||"ZUNO User";
+  $("profileEmail").innerText=user.email;
+ }else showAuth();
 });
+
+window.showPage=(page)=>{
+ ["home","create","profile"].forEach(id=>$(id).classList.add("hidden"));
+ $(page).classList.remove("hidden");
+};
+
+window.like=button=>{
+ button.innerText=button.innerText==="♡"?"❤️":"♡";
+};
+
+window.createPost=()=>{
+ const caption=$("caption").value.trim();
+ if(!caption)return alert("Write something first!");
+ const post=document.createElement("div");
+ post.className="post";
+ const user=document.createElement("div");
+ user.className="user";
+ user.textContent="👤 "+(currentUser.displayName||"ZUNO User");
+ const text=document.createElement("div");
+ text.className="caption";
+ text.textContent=caption;
+ const actions=document.createElement("div");
+ actions.className="actions";
+ const btn=document.createElement("button");
+ btn.textContent="♡";
+ btn.onclick=()=>window.like(btn);
+ actions.append(btn);
+ post.append(user,actions,text);
+ $("feed").prepend(post);
+ $("caption").value="";
+ showPage("home");
+};
+
+window.logout=()=>signOut(auth);
 </script>
 </body>
 </html>
